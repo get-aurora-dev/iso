@@ -98,22 +98,54 @@ bootc --source-imgref=containers-storage:$IMAGE_REF:$IMAGE_TAG --target-imgref=$
 # this can probably be removed with F46
 # https://bugzilla.redhat.com/show_bug.cgi?id=2332319
 bootloader --append "rootflags=compress=zstd:1"
-%include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
+# Must run last: set-kargs writes a new bootversion
+%include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
 EOF
 
 # Set the console keymap as a kernel argument so the LUKS prompt in the
 # initramfs uses the keyboard layout chosen in the installer.
 tee /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks <<'EOF'
-%post --erroronfail
+%post --erroronfail --nochroot
 set -eoux pipefail
-KEYMAP="$(. /etc/vconsole.conf 2>/dev/null && echo "${KEYMAP:-}")"
+
+# With --nochroot, /etc is the live ISO's. Anaconda writes the selected
+# keymap to the installed deployment, which is mounted at /mnt/sysroot
+# (system_root); the ostree physical root is /mnt/sysimage (physical_root).
+VCONSOLE_CONF="/mnt/sysroot/etc/vconsole.conf"
+KEYMAP="$(. "$VCONSOLE_CONF" 2>/dev/null && echo "${KEYMAP:-}")"
 if [[ -z "$KEYMAP" ]]; then
-    echo "No KEYMAP set in /etc/vconsole.conf. Skipping."
+    echo "No KEYMAP set in $VCONSOLE_CONF. Skipping."
     exit 0
 fi
-ostree admin instutil set-kargs --merge "vconsole.keymap=$KEYMAP"
+
+# bootc install to-filesystem remounts the target filesystems read-only when
+# it finishes, so /mnt/sysimage (and /mnt/sysimage/boot, where ostree writes
+# the new boot/loader.N) must be made writable for set-kargs. Restore the
+# read-only state afterwards.
+RO_MOUNTS=()
+while read -r target options; do
+    if [[ ",$options," == *,ro,* ]]; then
+        RO_MOUNTS+=("$target")
+    fi
+done < <(findmnt -rn -o TARGET,OPTIONS -R /mnt/sysimage)
+
+restore_ro() {
+    local m
+    for m in "${RO_MOUNTS[@]}"; do
+        mount -o remount,ro "$m" || echo "Warning: could not remount $m read-only"
+    done
+}
+trap restore_ro EXIT
+
+for m in "${RO_MOUNTS[@]}"; do
+    echo "Remounting $m read-write"
+    mount -o remount,rw "$m"
+done
+
+echo "Setting vconsole.keymap=$KEYMAP"
+ostree admin --sysroot=/mnt/sysimage instutil set-kargs --merge "vconsole.keymap=$KEYMAP"
 %end
 EOF
 
