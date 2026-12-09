@@ -98,8 +98,23 @@ bootc --source-imgref=containers-storage:$IMAGE_REF:$IMAGE_TAG --target-imgref=$
 # this can probably be removed with F46
 # https://bugzilla.redhat.com/show_bug.cgi?id=2332319
 bootloader --append "rootflags=compress=zstd:1"
+%include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
+EOF
+
+# Set the console keymap as a kernel argument so the LUKS prompt in the
+# initramfs uses the keyboard layout chosen in the installer.
+tee /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks <<'EOF'
+%post --erroronfail
+set -oue pipefail
+KEYMAP="$(. /etc/vconsole.conf 2>/dev/null && echo "${KEYMAP:-}")"
+if [[ -z "$KEYMAP" ]]; then
+    echo "No KEYMAP set in /etc/vconsole.conf. Skipping."
+    exit 0
+fi
+ostree admin instutil set-kargs --merge "vconsole.keymap=$KEYMAP"
+%end
 EOF
 
 # Install Flatpaks
