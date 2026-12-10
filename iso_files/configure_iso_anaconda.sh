@@ -107,7 +107,7 @@ EOF
 # initramfs uses the keyboard layout chosen in the installer.
 tee /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks <<'EOF'
 %post --erroronfail
-set -oue pipefail
+set -eoux pipefail
 KEYMAP="$(. /etc/vconsole.conf 2>/dev/null && echo "${KEYMAP:-}")"
 if [[ -z "$KEYMAP" ]]; then
     echo "No KEYMAP set in /etc/vconsole.conf. Skipping."
@@ -120,6 +120,7 @@ EOF
 # Install Flatpaks
 tee /usr/share/anaconda/post-scripts/install-flatpaks.ks <<'EOF'
 %post --erroronfail --nochroot
+set -eoux pipefail
 deployment="$(ostree rev-parse --repo=/mnt/sysimage/ostree/repo ostree/1/1/0)"
 target="/mnt/sysimage/ostree/deploy/default/deploy/$deployment.0/var/lib/"
 mkdir -p "$target"
@@ -132,7 +133,7 @@ EOF
 # Enroll Secureboot Key
 tee /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks <<'EOF'
 %post --erroronfail --nochroot
-set -oue pipefail
+set -eoux pipefail
 
 readonly ENROLLMENT_PASSWORD="universalblue"
 readonly SECUREBOOT_KEY="/etc/pki/akmods/certs/akmods-ublue.der"
