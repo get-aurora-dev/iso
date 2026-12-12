@@ -65,6 +65,19 @@ DRACUT_NO_XATTR=1 dracut -v --force --zstd --reproducible --no-hostonly \
 sed -i "s/^livesys_session=.*/livesys_session=kde/" /etc/sysconfig/livesys
 systemctl enable livesys.service livesys-late.service
 
+# Auto-login liveuser on text consoles (Ctrl+Alt+F2..F6)
+# Fedora 45 uses kmscon now, not agetty
+mkdir -p /etc/systemd/system/kmsconvt@.service.d
+cat >/etc/systemd/system/kmsconvt@.service.d/autologin-liveuser.conf <<'EOF'
+[Unit]
+# liveuser is created at boot by livesys.service
+After=livesys.service
+
+[Service]
+ExecStart=
+ExecStart=kmscon --vt=%I --no-switchvt --login -- /usr/bin/login -p -f liveuser
+EOF
+
 # Run the configure/postrootfs hook
 # We pass BASE_IMAGE so it can be used inside the script
 export BASE_IMAGE="${BASE_IMAGE:-}"
@@ -136,4 +149,3 @@ Options=size=50%,nr_inodes=1m,x-systemd.graceful-option=usrquota
 WantedBy=local-fs.target
 EOF
 systemctl enable var-tmp.mount
-
