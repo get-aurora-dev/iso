@@ -56,6 +56,9 @@ dnf install -y \
     libblockdev-dm \
     "${ANACONDA[@]}"
 
+# better to do the copy after installing packages so they can't be overwritten
+cp -av /src/iso_files/system_files/* /
+
 kernel=$(find /usr/lib/modules -maxdepth 1 -type d -printf '%P\n' | grep . | head -1)
 DRACUT_NO_XATTR=1 dracut -v --force --zstd --reproducible --no-hostonly \
     --add "dmsquash-live dmsquash-live-autooverlay" \
@@ -133,19 +136,5 @@ fi
 rm -f /etc/localtime
 systemd-firstboot --timezone UTC
 
-# Mount a larger tmpfs to /var/tmp at boot time to avoid disk space issues
 mkdir -p /var/tmp
-cat >/etc/systemd/system/var-tmp.mount <<'EOF'
-[Unit]
-Description=Larger tmpfs for /var/tmp on live system
-
-[Mount]
-What=tmpfs
-Where=/var/tmp
-Type=tmpfs
-Options=size=50%,nr_inodes=1m,x-systemd.graceful-option=usrquota
-
-[Install]
-WantedBy=local-fs.target
-EOF
 systemctl enable var-tmp.mount
