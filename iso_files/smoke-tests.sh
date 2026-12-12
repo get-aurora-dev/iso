@@ -7,4 +7,6 @@ set -eoux pipefail
 stat /etc/pki/akmods/certs/akmods-ublue.der
 
 # liveuser should be auto-logged in on text consoles
-grep -q -- '--autologin liveuser' /etc/systemd/system/getty@.service.d/autologin-liveuser.conf
+grep -q -- '-f liveuser' /etc/systemd/system/kmsconvt@.service.d/autologin-liveuser.conf
+# logind spawns autovt@ on VT switch; make sure the drop-in above covers it
+[[ "$(basename "$(readlink -f /etc/systemd/system/autovt@.service)")" == "kmsconvt@.service" ]]
