@@ -99,6 +99,7 @@ bootc --source-imgref=containers-storage:$IMAGE_REF:$IMAGE_TAG --target-imgref=$
 # https://bugzilla.redhat.com/show_bug.cgi?id=2332319
 bootloader --append "rootflags=compress=zstd:1"
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
+%include /usr/share/anaconda/post-scripts/restore-selinux-labels.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
 # Must run last: set-kargs writes a new bootversion
 %include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
@@ -157,9 +158,22 @@ deployment="$(ostree rev-parse --repo=/mnt/sysimage/ostree/repo ostree/1/1/0)"
 target="/mnt/sysimage/ostree/deploy/default/deploy/$deployment.0/var/lib/"
 mkdir -p "$target"
 systemctl stop var-lib-flatpak.mount
-# Don't sync SELinux labels security.selinux, makes rsync exit 23.
-rsync -aAXUHK --filter='-x security.selinux' /var/lib/flatpak "$target"
+rsync -aAXUHK /var/lib/flatpak "$target"
 sync
+%end
+EOF
+
+tee /usr/share/anaconda/post-scripts/restore-selinux-labels.ks  <<'EOF'
+%post --erroronfail
+set -eoux pipefail
+# Make sure SELinux is disabled so restorecon can work.
+setenforce 0 || true
+
+# Fix critical policy-store labels.
+restorecon -R /etc/selinux
+
+# Properly restore SELinux labels for Flatpak.
+restorecon -R /var/lib/flatpak
 %end
 EOF
 
