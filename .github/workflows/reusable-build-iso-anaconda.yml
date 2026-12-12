@@ -114,7 +114,7 @@ jobs:
 
       - name: Build ISO
         id: build
-        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        uses: renner0e/titanoboa@4a053403690d7e6d1a2c54313495a8be68af5955
         with:
           image-ref: ${{ steps.build-container.outputs.image_name }}
 
