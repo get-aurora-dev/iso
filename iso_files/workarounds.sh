@@ -23,6 +23,3 @@ EOF
 rm /usr/share/plasma/plasma-welcome/intro-customization.desktop
 
 
-# systemd-tmpfiles --create --boot --root=/mnt/sysroot --prefix=/var/home fails
-rm -rf /mnt
-mkdir -p -m 0755 /mnt

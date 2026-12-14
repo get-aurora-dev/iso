@@ -35,6 +35,8 @@ else
     podman pull "${IMAGE_REF}:${IMAGE_TAG}"
 fi
 
+dnf copr enable @rhinstaller/Anaconda -y
+
 ANACONDA=(
     anaconda-live
     anaconda-webui
