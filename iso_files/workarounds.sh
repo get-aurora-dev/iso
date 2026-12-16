@@ -12,8 +12,15 @@ echo "Aurora release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
 # Installed system still gets the normal motd from the container image
 cat >/usr/share/ublue-os/motd/template.md <<'EOF'
 # Aurora Live Environment
+
 This is a live session. Nothing you change here is saved.
 
+| Command | Description |
+| ------- | ----------- |
+| `sudo -i` | Root shell |
+| `lsblk`| List disks and partitions |
+
+Installer logs: `/tmp/anaconda.log`, `/tmp/storage.log`
 EOF
 
 # systemd-tmpfiles --create --boot --root=/mnt/sysroot --prefix=/var/home fails
