@@ -43,9 +43,6 @@ ANACONDA=(
 
 dnf config-manager setopt keepcache=1
 
-# JUST A TEST
-dnf install -y --enablerepo=fedora-multimedia mozilla-openh264
-
 dnf install -y \
     dracut-live \
     livesys-scripts \
@@ -58,6 +55,9 @@ dnf install -y \
     libblockdev-lvm \
     libblockdev-dm \
     "${ANACONDA[@]}"
+
+#Test2: remove firefox afterwards
+rpm -e --nodeps firefox firefox-langpacks
 
 # better to do the copy after installing packages so they can't be overwritten
 cp -av /src/iso_files/system_files/* /
