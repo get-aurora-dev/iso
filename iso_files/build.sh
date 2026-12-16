@@ -43,6 +43,9 @@ ANACONDA=(
 
 dnf config-manager setopt keepcache=1
 
+# JUST A TEST
+dnf install -y --enablerepo=fedora-multimedia mozilla-openh264
+
 dnf install -y \
     dracut-live \
     livesys-scripts \
