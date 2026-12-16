@@ -43,7 +43,8 @@ ANACONDA=(
 
 dnf config-manager setopt keepcache=1
 
-# JUST A TEST
+# Firefox wants mozilla-openh264, install it from negativo
+# Remove this when F46 lands
 dnf install -y --enablerepo=fedora-multimedia mozilla-openh264
 
 dnf install -y \
@@ -58,6 +59,12 @@ dnf install -y \
     libblockdev-lvm \
     libblockdev-dm \
     "${ANACONDA[@]}"
+
+# Remove firefox afterwards
+# FIXME: After F46 remove as anaconda-webui-opener-slitherer is pulled by anaconda and firefox is not a dependency anymore.
+# https://bugzilla.redhat.com/show_bug.cgi?id=2569168
+# https://fedoraproject.org/wiki/Changes/Anaconda_WebUI_Opener
+rpm -e --nodeps firefox firefox-langpacks
 
 # better to do the copy after installing packages so they can't be overwritten
 cp -av /src/iso_files/system_files/* /
