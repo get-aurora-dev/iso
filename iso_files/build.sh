@@ -64,7 +64,7 @@ dnf install -y \
 # FIXME: After F46 remove as anaconda-webui-opener-slitherer is pulled by anaconda and firefox is not a dependency anymore.
 # https://bugzilla.redhat.com/show_bug.cgi?id=2569168
 # https://fedoraproject.org/wiki/Changes/Anaconda_WebUI_Opener
-rpm -e --nodeps firefox firefox-langpacks
+rpm -e --nodeps firefox firefox-langpacks mozilla-openh264
 
 # better to do the copy after installing packages so they can't be overwritten
 cp -av /src/iso_files/system_files/* /
