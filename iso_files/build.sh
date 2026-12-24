@@ -13,15 +13,7 @@ mkdir -p "$(realpath /root)"
 # so we need to remount it as rw
 mount -o remount,rw /proc/sys
 
-# Install flatpaks if list exists
-if [[ -f "$SCRIPT_DIR/flatpaks.list" ]]; then
-    echo "Installing flatpaks..."
-    xargs -r flatpak install -y --noninteractive < "$SCRIPT_DIR/flatpaks.list" || true
-    # cleanup our leftovers
-    rm -rf /flatpak-list
-    # purely for debugging
-    flatpak list --columns=runtime,app
-fi
+flatpak install -y --noninteractive io.github.kolunmi.Bazaar
 
 # Pull the container image to be installed
 if [[ -n "${BASE_IMAGE:-}" ]]; then
@@ -148,3 +140,5 @@ systemd-firstboot --timezone UTC
 
 mkdir -p /var/tmp
 systemctl enable var-tmp.mount
+
+setfiles -F /etc/selinux/targeted/contexts/files/file_contexts /var/lib/flatpak
