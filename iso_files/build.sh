@@ -13,6 +13,9 @@ mkdir -p "$(realpath /root)"
 # so we need to remount it as rw
 mount -o remount,rw /proc/sys
 
+# debugging
+trap 'tree /boot /usr/lib/efi' EXIT
+
 # Install flatpaks if list exists
 if [[ -f "$SCRIPT_DIR/flatpaks.list" ]]; then
     echo "Installing flatpaks..."
@@ -113,6 +116,14 @@ fi
 # image-builder expects the EFI directory to be in /boot/efi
 mkdir -p /boot/efi
 cp -av /usr/lib/efi/*/*/EFI /boot/efi/
+
+# mokmanager is broken otherwise
+# https://github.com/ublue-os/titanoboa/issues/155
+if [[ $_arch == "x86_64" ]]; then
+  cp -av /boot/efi/EFI/fedora/mmx64.efi  /boot/efi/EFI/BOOT/mmx64.efi
+elif [[ $_arch == "aarch64" ]]; then
+  cp -av /boot/efi/EFI/fedora/mmaa64.efi  /boot/efi/EFI/BOOT/mmaa64.efi
+fi
 
 # Copy in the iso config for image-builder
 # titanoboa uses this to generate grub.cfg
