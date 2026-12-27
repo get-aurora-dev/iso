@@ -88,11 +88,20 @@ Secure boot is supported by default. After installation, users are prompted to e
 
 ## Build Overview
 
-1. Generate flatpak list dynamically via Brewfiles from [common repo](https://github.com/get-aurora-dev/common)
+1. Generate flatpak list from container image embedded brewfile
 2. Build Container Image which is a regular aurora image tailored for the live environment
 3. Generate ISO with Titanoboa which embeds a regular aurora image into the live environments container storage
 4. Generate checksums and build provenance attestations
 5. Upload to CloudFlare R2 test bucket (scheduled builds) or GitHub artifacts for PRs
+
+### Local Building
+
+```
+git clone --recurse-submodules https://github.com/get-aurora-dev/iso && cd iso
+just setup-env [--flavor main|nvidia-open] [--tag stable|testing]
+sudo just build-container
+sudo just build-iso
+```
 
 ### ISO Promotion Workflow
 

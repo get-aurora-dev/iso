@@ -26,17 +26,7 @@ if [[ -f "$SCRIPT_DIR/flatpaks.list" ]]; then
     flatpak list --columns=runtime,app
 fi
 
-# Pull the container image to be installed
-if [[ -n "${BASE_IMAGE:-}" ]]; then
-    podman pull "${BASE_IMAGE}"
-else
-    # Fallback to reading image-info.json if BASE_IMAGE not set
-    IMAGE_INFO="$(cat /usr/share/ublue-os/image-info.json)"
-    IMAGE_TAG="$(jq -c -r '."image-tag"' <<<"$IMAGE_INFO")"
-    IMAGE_REF="$(jq -c -r '."image-ref"' <<<"$IMAGE_INFO")"
-    IMAGE_REF="${IMAGE_REF##*://}"
-    podman pull "${IMAGE_REF}:${IMAGE_TAG}"
-fi
+podman pull ${PAYLOAD_IMAGE}
 
 ANACONDA=(
     anaconda-live
