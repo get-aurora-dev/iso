@@ -8,3 +8,10 @@ tee -a /etc/xdg/kwalletrc <<EOF
 [Wallet]
 Enabled=false
 EOF
+
+# clone branding if the installer icon is missing
+if [[ ! -f /usr/share/icons/hicolor/scalable/apps/dev.getaurora.installer.svg ]]; then
+  git clone https://github.com/get-aurora-dev/branding /tmp/branding
+  cp -r /tmp/branding/iso_files/usr/* /usr/
+  rm -rf /tmp/branding
+fi
