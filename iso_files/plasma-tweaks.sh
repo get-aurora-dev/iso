@@ -8,7 +8,3 @@ tee -a /etc/xdg/kwalletrc <<EOF
 [Wallet]
 Enabled=false
 EOF
-
-git clone https://github.com/get-aurora-dev/branding /tmp/branding
-cp -r /tmp/branding/iso_files/usr/* /usr/
-rm -rf /tmp/branding
