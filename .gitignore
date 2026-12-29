@@ -1,19 +1,14 @@
 # Build artifacts
-output/
-*.iso
-*.iso-CHECKSUM
-*_build*
+output/*.iso
+output/*.iso-CHECKSUM
+iso_files/flatpaks.list
 
-# Cloned repositories
-common/
+# inputs, generated with just setup-env
+iso.env
 
 # Temporary files
 *.log
 *.tmp
-flatpaks.list
-previous.manifest.json
-changelog.md
-output.env
 
 # OS files
 .DS_Store
@@ -26,10 +21,3 @@ Thumbs.db
 *.swo
 *~
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-venv/
-env/

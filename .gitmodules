@@ -1,0 +1,3 @@
+[submodule "subprojects/titanoboa"]
+	path = subprojects/titanoboa
+	url = https://github.com/ublue-os/titanoboa
