@@ -21,6 +21,7 @@ This is a live session. Nothing you change here is saved.
 | `lsblk`| List disks and partitions |
 
 Installer logs: `/tmp/anaconda.log`, `/tmp/storage.log`
+Documentation: https://docs.getaurora.dev
 EOF
 
 # systemd-tmpfiles --create --boot --root=/mnt/sysroot --prefix=/var/home fails
