@@ -20,8 +20,10 @@ This is a live session. Nothing you change here is saved.
 | `sudo -i` | Root shell |
 | `lsblk`| List disks and partitions |
 
-Installer logs: `/tmp/anaconda.log`, `/tmp/storage.log`
-Documentation: https://docs.getaurora.dev
+- **Installer logs:** `/tmp/anaconda.log`, `/tmp/storage.log`, `/tmp/program.log`
+- **Secure Boot key password (first boot):** `universalblue`
+- **Documentation:** https://docs.getaurora.dev
+- **Report a problem:** https://github.com/get-aurora-dev/iso/issues
 EOF
 
 # systemd-tmpfiles --create --boot --root=/mnt/sysroot --prefix=/var/home fails
