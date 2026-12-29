@@ -119,6 +119,7 @@ jobs:
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.AURORA_DL_TEST_R2_ACCESS_KEY_SECRET }}
           RCLONE_CONFIG_R2_REGION: auto
           RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.AURORA_DL_TEST_R2_ENDPOINT }}
-          SOURCE_DIR: ${{ steps.rename.outputs.output_directory }}
         run: |
-          /home/linuxbrew/.linuxbrew/bin/rclone copy --log-level INFO --checksum "${SOURCE_DIR}" R2:aurora-dl-test
+          for file in "${ISO_FULL_PATH}" "${ISO_CHECKSUM_FILE}"; do
+            /home/linuxbrew/.linuxbrew/bin/rclone copy --log-level INFO --checksum "${file}" R2:aurora-dl-test
+          done
